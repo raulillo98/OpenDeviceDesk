@@ -5,6 +5,7 @@ import os
 import queue
 import threading
 import tkinter as tk
+import webbrowser
 from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 from typing import Callable
@@ -129,6 +130,7 @@ class OpenDeviceDesk:
             ("Instalar archivo IPA", self.install_ipa),
             ("Reiniciar dispositivo", self.restart_device),
             ("Exportar información JSON", self.export_info),
+            ("Supervisar (requiere Mac)", self.open_supervision_guide),
         ]
         for index, (label, command) in enumerate(action_items):
             row, col = divmod(index, 2)
@@ -298,6 +300,18 @@ class OpenDeviceDesk:
             return f"Informe guardado en:\n{path}"
 
         self._start_job("Exportando información…", work)
+
+    def open_supervision_guide(self) -> None:
+        messagebox.showinfo(
+            "Supervisión de dispositivos",
+            "OpenDeviceDesk no puede activar la supervisión desde Windows. Apple documenta este proceso en Apple Configurator para Mac.\n\n"
+            "Antes de preparar el dispositivo, haz una copia de seguridad. Preparar o cambiar la identidad de supervisión puede requerir borrar y preparar el dispositivo de nuevo.\n\n"
+            "Se abrirá la guía oficial de Apple.",
+            parent=self.root,
+        )
+        webbrowser.open(
+            "https://support.apple.com/guide/apple-configurator-mac/prepare-an-iphone-ipad-or-apple-tv-manually-cad99bc2a859/2.21/mac/15.7"
+        )
 
 
 def main() -> None:

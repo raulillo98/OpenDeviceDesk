@@ -1,76 +1,83 @@
 # OpenDeviceDesk
 
-Administrador gratuito y de código abierto para iPhone y iPad desde Windows.
+Free, open source iPhone and iPad manager for Windows.
 
-OpenDeviceDesk ofrece una interfaz de escritorio para operaciones comunes de mantenimiento. Usa las utilidades abiertas de [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice) y no requiere jailbreak.
+OpenDeviceDesk provides a desktop interface for common local maintenance tasks. It uses the open source tools from [libimobiledevice](https://github.com/libimobiledevice/libimobiledevice) and does not require a jailbreak.
 
-> Proyecto independiente. No está afiliado, patrocinado ni aprobado por Apple.
+> Independent project. Not affiliated with, sponsored by, or approved by Apple.
 
-## Funciones de esta versión
+## Features in this release
 
-- Detectar dispositivos conectados por USB y mostrar nombre, modelo, versión de iOS/iPadOS y número de serie.
-- Crear y restaurar copias de seguridad locales.
-- Instalar archivos `.ipa` compatibles.
-- Reiniciar el dispositivo.
-- Exportar un informe de información del dispositivo a JSON.
-- Ejecutarse como una aplicación de Windows con interfaz gráfica.
+- Find iPhone and iPad devices connected over USB and show their name, model, iOS/iPadOS version, and serial number.
+- Create and restore local backups.
+- Install compatible `.ipa` files.
+- Restart a connected device.
+- Export device information to JSON.
+- Show a supervision guide that explains the Mac requirement and opens Apple's instructions. OpenDeviceDesk cannot enable supervision on Windows.
+- Run as a Windows desktop application.
 
-La compatibilidad depende de la versión de iOS/iPadOS, del emparejamiento del dispositivo y de las herramientas instaladas. Algunas funciones necesitan que el dispositivo esté desbloqueado y que se acepte **Confiar en este ordenador**.
+Compatibility depends on the iOS/iPadOS version, device pairing, and installed tools. Some operations require the device to be unlocked and the user to tap **Trust This Computer**.
 
-## Requisitos
+## Requirements
 
-1. Windows 10 u 11 de 64 bits.
-2. Apple Devices o iTunes instalado para disponer del controlador y servicio USB de Apple.
-3. Las herramientas de Windows de `libimobiledevice` en el `PATH`, o una carpeta con estos ejecutables seleccionada desde la aplicación:
+1. Windows 10 or 11, 64-bit.
+2. Apple Devices or iTunes installed to provide Apple's USB driver and device service.
+3. Windows command-line tools from `libimobiledevice` available on `PATH`, or a folder containing these executables selected in the app:
    - `idevice_id.exe`
    - `ideviceinfo.exe`
    - `idevicebackup2.exe`
    - `ideviceinstaller.exe`
    - `idevicediagnostics.exe`
 
-La [guía del proyecto libimobiledevice para Windows](https://libimobiledevice.org/) explica cómo compilar sus herramientas con MSYS2. En Windows, `usbmuxd` no está totalmente soportado y se necesita Apple Mobile Device Support, que se instala con iTunes/Apple Devices.
+The [libimobiledevice Windows instructions](https://libimobiledevice.org/) describe how to build its tools with MSYS2. Its Windows notes say `usbmuxd` is not fully supported and Apple Mobile Device Support is required.
 
-## Descargar
+## Download
 
-Los ejecutables de Windows se publican en [Releases](https://github.com/raulillo98/OpenDeviceDesk/releases). Descarga `OpenDeviceDesk.exe`, instala Apple Devices o iTunes, conecta y desbloquea el dispositivo, y pulsa **Buscar dispositivos**.
+Windows builds are published on [GitHub Releases](https://github.com/raulillo98/OpenDeviceDesk/releases). Download `OpenDeviceDesk.exe`, install Apple Devices or iTunes and the required libimobiledevice tools, then connect and unlock the device and click **Buscar**.
 
-## Ejecutar desde el código
+## Supervision
 
-Se requiere Python 3.11 o posterior con Tkinter. Desde la raíz del proyecto:
+OpenDeviceDesk cannot supervise a device from Windows. Apple's documented manual preparation flow uses Apple Configurator for Mac and a supervision identity. OpenDeviceDesk's **Supervisar (requiere Mac)** action opens Apple's guide instead of claiming to perform the operation.
+
+Before preparing a device, make a backup. Apple notes that changing a supervision identity later requires erasing, preparing, and supervising the device again. See Apple's [manual preparation guide](https://support.apple.com/guide/apple-configurator-mac/prepare-an-iphone-ipad-or-apple-tv-manually-cad99bc2a859/2.21/mac/15.7) and [organization settings guide](https://support.apple.com/guide/apple-configurator-mac/cade65abdcd/mac).
+
+## Run from source
+
+Python 3.11 or later with Tkinter is required. From the project root:
 
 ```powershell
 python run.py
 ```
 
-Para empaquetar localmente en un `.exe`:
+To package a Windows executable locally:
 
 ```powershell
 python -m pip install -r requirements-build.txt
 python -m PyInstaller --noconfirm --clean --windowed --onefile --name OpenDeviceDesk run.py
 ```
 
-El archivo resultante queda en `dist/OpenDeviceDesk.exe`. GitHub Actions lo genera y adjunta automáticamente a una Release al publicar una etiqueta `v*`.
+The output is `dist/OpenDeviceDesk.exe`. GitHub Actions builds and attaches the executable to a Release whenever a `v*` tag is pushed.
 
-## Alcance
+## Scope and limitations
 
-OpenDeviceDesk cubre una selección de operaciones locales habituales. No sustituye todas las capacidades de Apple Configurator para Mac. El enrolamiento en Apple Business Manager/Apple School Manager, la supervisión corporativa completa, los blueprints, la activación sin conexión y la recuperación/revivificación de firmware dependen de servicios y flujos de Apple que no están implementados aquí.
+OpenDeviceDesk covers a selection of common local operations. It does not replace every Apple Configurator for Mac capability. In particular, OpenDeviceDesk does not enable supervision, prepare devices for Apple Business Manager or Apple School Manager, create or apply Blueprints, activate devices offline, or revive/restore firmware.
 
-Las copias de seguridad se guardan en la carpeta que elijas. OpenDeviceDesk no las sube a ningún servidor. Esta versión no ofrece un campo propio para contraseñas de copias cifradas, así que algunos respaldos protegidos pueden requerir una configuración adicional de la herramienta.
+Backups are saved only to the local folder you choose. OpenDeviceDesk does not upload them. This version has no password field for encrypted backups, so some protected backups may need additional tool configuration.
 
-## Seguridad y privacidad
+## Security and privacy
 
-- Los datos de dispositivo solo se leen cuando eliges una acción.
-- Los respaldos se escriben en la ruta local seleccionada.
-- No se envían telemetría ni datos a OpenDeviceDesk.
-- Una restauración reemplaza datos del dispositivo y requiere confirmación explícita.
-- No se intenta quitar Activation Lock, omitir códigos ni eludir controles de administración.
+- Device data is read only when you choose an action.
+- Backups are written to the local path you select.
+- OpenDeviceDesk does not send telemetry or data to its maintainers.
+- Restoring a backup replaces data on the device and requires an explicit confirmation.
+- The app does not attempt to remove Activation Lock, bypass passcodes, or evade organization management controls.
 
-Consulta [SECURITY.md](SECURITY.md) para reportar una vulnerabilidad.
+See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
-## Contribuir
+## Contributing
 
-Las contribuciones son bienvenidas. Consulta [CONTRIBUTING.md](CONTRIBUTING.md). Para reportes de compatibilidad, indica el modelo de dispositivo, la versión del sistema y la versión de libimobiledevice; no publiques números de serie, identificadores UDID ni copias de respaldo.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). For compatibility reports, include the device model, OS version, and libimobiledevice version. Do not post serial numbers, UDIDs, or backup contents.
 
-## Licencia
+## License
 
-OpenDeviceDesk se distribuye bajo la licencia MIT. Las herramientas de libimobiledevice y otras dependencias conservan sus propias licencias.
+OpenDeviceDesk is distributed under the MIT License. libimobiledevice tools and other dependencies keep their own licenses.
